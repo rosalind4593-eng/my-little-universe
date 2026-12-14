@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#283444">
+  <meta name="description" content="My Little Universe 個人待辦管理 App">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>My Little Universe</title>
+  <style>
+    :root{--ink:#283444;--muted:#7e8791;--paper:#f7f5f0;--card:#fffefa;--line:#e8e5dd;--blue:#dce5ed;--sage:#dce8df;--gold:#eadfca;--red:#b66c65;--shadow:0 8px 28px #2834440c}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-rounded,"Noto Sans TC",system-ui,-apple-system,sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .app{max-width:760px;margin:auto;min-height:100vh;padding:22px 18px 100px}
+    header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 24px}
+    .brand{display:flex;align-items:center;gap:11px}.logo{width:46px;height:46px;border-radius:16px;background:var(--ink);display:grid;place-items:center;color:#f1ddb5;font-size:23px}
+    .brand h1{font-size:17px;margin:0;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-top:3px}
+    .date-pill{font-size:12px;color:var(--muted);background:#fffefa;border:1px solid var(--line);border-radius:20px;padding:8px 11px}
+    .greeting{margin-bottom:19px}.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.6px}.greeting h2{font-size:27px;margin:7px 0 5px;font-weight:650}.greeting p{margin:0;color:var(--muted);font-size:13px}
+    .summary{background:var(--ink);color:#fffefa;border-radius:23px;padding:19px 20px;margin-bottom:24px;box-shadow:var(--shadow)}
+    .summary-top{display:flex;justify-content:space-between;align-items:center}.summary-label{font-size:12px;color:#d1d7dd}.count{font-size:13px;color:#f1ddb5}
+    .track{height:7px;background:#ffffff24;border-radius:20px;margin-top:15px;overflow:hidden}.fill{height:100%;width:0;background:#d7e4d9;border-radius:20px;transition:width .25s}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}.section-head h3{margin:0;font-size:16px}.subtle{color:var(--muted);font-size:12px}
+    .filters{display:flex;gap:7px;overflow:auto;padding:2px 0 8px}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:30px;padding:8px 13px;font-size:12px;color:var(--muted)}.chip.active{background:var(--blue);border-color:var(--blue);color:var(--ink)}
+    .tasks{display:grid;gap:9px}.task{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:13px 13px;box-shadow:var(--shadow)}
+    .check{width:22px;height:22px;flex:none;border:1.5px solid #b9c2c8;border-radius:8px;background:transparent;display:grid;place-items:center;color:white;padding:0}.check.done{background:#809b89;border-color:#809b89}
+    .task-main{min-width:0;flex:1}.task-title{font-size:14px;overflow-wrap:anywhere}.task-title.done{text-decoration:line-through;color:#9aa1a5}.task-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px;font-size:10px;color:var(--muted)}
+    .tag{padding:3px 7px;border-radius:20px;background:#f0eee8}.tag.high{background:#f4e4df;color:#a65f57}.tag.medium{background:#f2eadb;color:#92774a}.tag.low{background:#e6eee7;color:#66816d}
+    .more{border:0;background:transparent;color:#9aa1a5;font-size:19px;padding:4px}
+    .empty{text-align:center;background:#fffefa;border:1px dashed #d9d5cc;border-radius:18px;padding:27px 15px;color:var(--muted);font-size:13px}
+    .add{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);border:0;border-radius:30px;background:var(--ink);color:white;padding:14px 23px;box-shadow:0 8px 24px #28344435;font-weight:600;z-index:5}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:#f7f5f0ee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:clamp(18px,7vw,55px);padding:11px 12px calc(11px + env(safe-area-inset-bottom));z-index:4}
+    .nav button{border:0;background:transparent;color:#929aa1;font-size:10px;display:grid;gap:4px;justify-items:center;min-width:48px}.nav button b{font-size:18px;font-weight:400}.nav button.active{color:var(--ink)}
+    .panel{display:none}.panel.active{display:block}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dayname,.day{font-size:11px;text-align:center;padding:9px 0}.dayname{color:var(--muted)}.day{border:0;border-radius:11px;background:#fffefa;color:var(--ink);min-height:37px}.day.today{background:var(--blue);font-weight:700}.day.selected{outline:2px solid var(--ink)}.day.has:after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:#809b89;margin:3px auto 0}
+    .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px}.stat strong{display:block;font-size:25px;margin-top:7px}.stat span{font-size:12px;color:var(--muted)}
+    dialog{border:0;border-radius:23px;padding:0;width:min(92vw,460px);background:var(--card);color:var(--ink);box-shadow:0 20px 70px #17202c40}dialog::backdrop{background:#17202c70;backdrop-filter:blur(3px)}.modal{padding:21px}.modal h3{margin:0 0 17px;font-size:19px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:var(--muted)}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;color:var(--ink);outline:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;margin-top:18px}.actions button{flex:1;border:0;border-radius:12px;padding:12px}.save{background:var(--ink);color:white}.cancel{background:#efede7;color:var(--ink)}.delete{background:#f5e6e2;color:#a65f57}
+    .note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:18px}
+    @media(min-width:650px){.app{padding-top:35px}.greeting h2{font-size:32px}.tasks{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">☾</div><div><h1>My Little Universe</h1><small>PERSONAL SPACE</small></div></div>
+    <div class="date-pill" id="todayLabel"></div>
+  </header>
+  <main>
+    <section class="greeting">
+      <div class="eyebrow">A LITTLE STEP, EVERY DAY</div>
+      <h2 id="greeting">今天也慢慢來。</h2>
+      <p>把想做的事，一件一件放進生活裡。</p>
+    </section>
+    <section class="summary">
+      <div class="summary-top"><span class="summary-label">今日完成進度</span><span class="count" id="progressText">0 / 0 完成</span></div>
+      <div class="track"><div class="fill" id="progressFill"></div></div>
+    </section>
+
+    <section class="panel active" id="panel-today">
+      <div class="section-head"><h3>今日待辦</h3><span class="subtle" id="todayCount"></span></div>
+      <div class="filters" id="todayFilters">
+        <button class="chip active" data-filter="all">全部</button><button class="chip" data-filter="課業">課業</button><button class="chip" data-filter="生活">生活</button><button class="chip" data-filter="個人">個人</button>
+      </div>
+      <div class="tasks" id="todayTasks"></div>
+    </section>
+    <section class="panel" id="panel-all">
+      <div class="section-head"><h3>所有任務</h3><span class="subtle" id="allCount"></span></div>
+      <div class="filters" id="allFilters">
+        <button class="chip active" data-filter="all">全部</button><button class="chip" data-filter="未完成">未完成</button><button class="chip" data-filter="已完成">已完成</button>
+      </div>
+      <div class="tasks" id="allTasks"></div>
+    </section>
+    <section class="panel" id="panel-calendar">
+      <div class="section-head"><h3>行事月曆</h3><div><button class="chip" id="prevMonth">‹</button> <button class="chip" id="nextMonth">›</button></div></div>
+      <div class="subtle" id="monthLabel" style="margin-bottom:10px"></div>
+      <div class="calendar-grid" id="calendar"></div>
+      <div class="section-head"><h3 id="selectedDateLabel">選擇日期</h3></div>
+      <div class="tasks" id="dateTasks"></div>
+    </section>
+    <section class="panel" id="panel-progress">
+      <div class="section-head"><h3>我的進度</h3></div>
+      <div class="stats-grid">
+        <div class="stat"><span>全部任務</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span>已完成</span><strong id="statDone">0</strong></div>
+        <div class="stat"><span>待完成</span><strong id="statOpen">0</strong></div>
+        <div class="stat"><span>逾期任務</span><strong id="statLate">0</strong></div>
+      </div>
+      <p class="note">資料只儲存在目前這台裝置的瀏覽器中。清除瀏覽器資料或更換手機前，請先留意備份需求。</p>
+    </section>
+  </main>
+</div>
+<button class="add" id="addBtn">＋ 新增任務</button>
+<nav class="nav">
+  <button class="active" data-tab="today"><b>⌂</b>今天</button>
+  <button data-tab="all"><b>☷</b>全部</button>
+  <button data-tab="calendar"><b>▦</b>月曆</button>
+  <button data-tab="progress"><b>◷</b>進度</button>
+</nav>
+<dialog id="taskDialog">
+  <form class="modal" id="taskForm">
+    <h3 id="dialogTitle">新增任務</h3>
+    <input type="hidden" id="taskId">
+    <div class="field"><label for="taskName">任務名稱</label><input id="taskName" maxlength="100" placeholder="例如：完成普通化學作業" required></div>
+    <div class="two">
+      <div class="field"><label for="taskDate">截止日期</label><input id="taskDate" type="date"></div>
+      <div class="field"><label for="taskCategory">分類</label><select id="taskCategory"><option>課業</option><option>生活</option><option>個人</option><option>其他</option></select></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="taskPriority">優先程度</label><select id="taskPriority"><option value="medium">中</option><option value="high">高</option><option value="low">低</option></select></div>
+      <div class="field"><label for="taskStatus">狀態</label><select id="taskStatus"><option value="open">未完成</option><option value="done">已完成</option></select></div>
+    </div>
+    <div class="field"><label for="taskNote">備註（選填）</label><textarea id="taskNote" rows="2" placeholder="補充提醒……"></textarea></div>
+    <div class="actions"><button type="button" class="cancel" id="cancelBtn">取消</button><button type="submit" class="save">儲存</button></div>
+    <div id="deleteArea"></div>
+  </form>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const STORE='mlu_tasks_v1';
+let tasks=load(),todayFilter='all',allFilter='all',viewDate=new Date(),selectedDate=iso(new Date());
+function load(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return []}}
+function persist(){localStorage.setItem(STORE,JSON.stringify(tasks));render()}
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function pretty(s){if(!s)return '未設定日期';let d=new Date(s+'T00:00:00');return `${d.getMonth()+1}/${d.getDate()}`}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function taskCard(t){let p={high:'高優先',medium:'中優先',low:'低優先'}[t.priority]||'中優先';return `<article class="task"><button class="check ${t.done?'done':''}" data-check="${t.id}" aria-label="完成">${t.done?'✓':''}</button><div class="task-main"><div class="task-title ${t.done?'done':''}">${escapeHtml(t.name)}</div><div class="task-meta"><span class="tag">${escapeHtml(t.category)}</span><span>${pretty(t.date)}</span><span class="tag ${t.priority}">${p}</span></div></div><button class="more" data-edit="${t.id}" aria-label="編輯">···</button></article>`}
+function empty(msg){return `<div class="empty">${msg}</div>`}
+function render(){
+ const today=iso(new Date()),todayTasks=tasks.filter(t=>t.date===today);
+ const doneToday=todayTasks.filter(t=>t.done).length;
+ $('todayLabel').textContent=new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'short'});
+ $('progressText').textContent=`${doneToday} / ${todayTasks.length} 完成`;
+ $('progressFill').style.width=(todayTasks.length?doneToday/todayTasks.length*100:0)+'%';
+ $('todayCount').textContent=`${todayTasks.length} 件`;
+ let tf=todayTasks.filter(t=>todayFilter==='all'||t.category===todayFilter);
+ $('todayTasks').innerHTML=tf.length?tf.sort(sortTasks).map(taskCard).join(''):empty(todayTasks.length?'這個分類目前沒有任務。':'今天還沒有安排任務，新增一件吧 ✦');
+ $('allCount').textContent=`${tasks.length} 件`;
+ let af=tasks.filter(t=>allFilter==='all'||(allFilter==='已完成'?t.done:!t.done)).sort(sortTasks);
+ $('allTasks').innerHTML=af.length?af.map(taskCard).join(''):empty('目前沒有符合條件的任務。');
+ $('statTotal').textContent=tasks.length;$('statDone').textContent=tasks.filter(t=>t.done).length;$('statOpen').textContent=tasks.filter(t=>!t.done).length;$('statLate').textContent=tasks.filter(t=>!t.done&&t.date&&t.date<today).length;
+ renderCalendar();
+}
+function sortTasks(a,b){return Number(a.done)-Number(b.done)||(a.date||'9999').localeCompare(b.date||'9999')||({high:0,medium:1,low:2}[a.priority]-{high:0,medium:1,low:2}[b.priority])}
+function renderCalendar(){
+ const y=viewDate.getFullYear(),m=viewDate.getMonth();$('monthLabel').textContent=`${y} 年 ${m+1} 月`;
+ const first=new Date(y,m,1),start=first.getDay(),days=new Date(y,m+1,0).getDate(),today=iso(new Date());
+ let html=['日','一','二','三','四','五','六'].map(x=>`<div class="dayname">${x}</div>`).join('');
+ for(let i=0;i<start;i++)html+='<div></div>';
+ for(let d=1;d<=days;d++){let key=iso(new Date(y,m,d)),has=tasks.some(t=>t.date===key);html+=`<button class="day ${key===today?'today':''} ${key===selectedDate?'selected':''} ${has?'has':''}" data-day="${key}">${d}</button>`}
+ $('calendar').innerHTML=html;$('selectedDateLabel').textContent=pretty(selectedDate)+' 的任務';
+ let list=tasks.filter(t=>t.date===selectedDate).sort(sortTasks);$('dateTasks').innerHTML=list.length?list.map(taskCard).join(''):empty('這一天沒有安排任務。');
+}
+function openForm(t=null){
+ $('taskForm').reset();$('taskId').value=t?.id||'';$('dialogTitle').textContent=t?'編輯任務':'新增任務';$('taskName').value=t?.name||'';$('taskDate').value=t?.date||iso(new Date());$('taskCategory').value=t?.category||'課業';$('taskPriority').value=t?.priority||'medium';$('taskStatus').value=t?.done?'done':'open';$('taskNote').value=t?.note||'';
+ $('deleteArea').innerHTML=t?'<div class="actions"><button type="button" class="delete" id="deleteBtn">刪除這項任務</button></div>':'';
+ $('taskDialog').showModal();if(t)$('deleteBtn').onclick=()=>{if(confirm('確定刪除這項任務嗎？')){tasks=tasks.filter(x=>x.id!==t.id);$('taskDialog').close();persist()}};
+ setTimeout(()=>$('taskName').focus(),100);
+}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();let id=$('taskId').value;let item={id:id||crypto.randomUUID(),name:$('taskName').value.trim(),date:$('taskDate').value,category:$('taskCategory').value,priority:$('taskPriority').value,done:$('taskStatus').value==='done',note:$('taskNote').value.trim()};if(!item.name)return;if(id)tasks=tasks.map(t=>t.id===id?item:t);else tasks.push(item);$('taskDialog').close();persist()});
+$('addBtn').onclick=()=>openForm();$('cancelBtn').onclick=()=>$('taskDialog').close();
+document.addEventListener('click',e=>{let c=e.target.closest('[data-check]'),ed=e.target.closest('[data-edit]'),day=e.target.closest('[data-day]');if(c){let t=tasks.find(x=>x.id===c.dataset.check);t.done=!t.done;persist()}if(ed){let t=tasks.find(x=>x.id===ed.dataset.edit);openForm(t)}if(day){selectedDate=day.dataset.day;renderCalendar()}});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+b.dataset.tab));$('addBtn').style.display=b.dataset.tab==='progress'?'none':'block';});
+function setupFilters(id,which){$(id).addEventListener('click',e=>{let b=e.target.closest('[data-filter]');if(!b)return;if(which==='today')todayFilter=b.dataset.filter;else allFilter=b.dataset.filter;$(id).querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()})}
+setupFilters('todayFilters','today');setupFilters('allFilters','all');
+$('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
+const hour=new Date().getHours();$('greeting').textContent=hour<11?'早安，今天也慢慢來。':hour<18?'午安，今天也慢慢來。':'晚安，今天辛苦了。';
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>

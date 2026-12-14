@@ -1,0 +1,18 @@
+{
+  "name": "My Little Universe",
+  "short_name": "My Day",
+  "description": "個人待辦與生活管理",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#283444",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
